@@ -1,1 +1,180 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AbhiCore Command Center</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b0a;color:#f2f5f3;font-family:Arial,sans-serif}
+header{padding:24px 18px;background:#101713;border-bottom:1px solid #24432f}
+h1{margin:0;color:#53ff8b;font-size:25px}
+header p{color:#a6b5aa;margin-bottom:0}
+nav{display:flex;gap:8px;padding:12px;overflow-x:auto;background:#0d120f}
+nav button,.btn{background:#193323;color:#baffca;border:1px solid #326344;padding:11px 14px;border-radius:9px;white-space:nowrap}
+main{padding:16px;max-width:850px;margin:auto}
+section{display:none}
+section.active{display:block}
+.card{background:#111a14;border:1px solid #253c2c;padding:16px;border-radius:14px;margin:12px 0}
+h2{color:#65ff91;font-size:20px}
+h3{margin-top:0}
+input,textarea{width:100%;padding:12px;margin:7px 0 12px;background:#080e0a;border:1px solid #34523c;border-radius:8px;color:white}
+textarea{min-height:90px}
+.btn{cursor:pointer;margin:5px 0}
+.stat{font-size:28px;color:#65ff91;font-weight:bold}
+small{color:#aab8ad}
+footer{text-align:center;padding:25px;color:#829187}
+</style>
+</head>
+<body>
+
+<header>
+<h1>👑 AbhiCore Command Center</h1>
+<p>Your Gaming Channel • Your Growth Mission</p>
+</header>
+
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('stats')">Analytics</button>
+<button onclick="show('video')">Video Lab</button>
+<button onclick="show('ai')">AI Room</button>
+<button onclick="show('planner')">Planner</button>
+</nav>
+
+<main>
+
+<section id="home" class="active">
+<div class="card">
+<h2>Welcome to AbhiCore</h2>
+<p>One Channel. One Mission. Consistent Improvement.</p>
+<p>Track your progress and improve one video at a time.</p>
+</div>
+<div class="card">
+<h3>Today's Mission</h3>
+<ul>
+<li>Make one strong Free Fire Short.</li>
+<li>Improve the first 2 seconds.</li>
+<li>Check analytics after publishing.</li>
+<li>Reply to genuine comments.</li>
+</ul>
+</div>
+<div class="card">
+<h3>Growth Reminder</h3>
+<p>Views are feedback. Consistency and improvement are your responsibility.</p>
+</div>
+</section>
+
+<section id="stats">
+<div class="card">
+<h2>Channel Analytics</h2>
+<label>Subscribers</label>
+<input id="subs" type="number" placeholder="Enter subscribers">
+<label>Total Videos</label>
+<input id="videos" type="number" placeholder="Enter total videos">
+<label>Latest Short Views</label>
+<input id="views" type="number" placeholder="Enter latest views">
+<label>Viewed vs Swiped Away (%)</label>
+<input id="viewed" type="number" placeholder="Enter viewed percentage">
+<button class="btn" onclick="saveStats()">Save Analytics</button>
+<div id="statsResult"></div>
+</div>
+</section>
+
+<section id="video">
+<div class="card">
+<h2>Video Lab</h2>
+<label>Video Idea</label>
+<textarea id="idea" placeholder="Write your Free Fire video idea..."></textarea>
+<label>Hook (first 2 seconds)</label>
+<input id="hook" placeholder="What will make viewers stop scrolling?">
+<label>Video Length (seconds)</label>
+<input id="duration" type="number" placeholder="Example: 25">
+<button class="btn" onclick="saveIdea()">Save Video Idea</button>
+<div id="ideaResult"></div>
+</div>
+</section>
+
+<section id="ai">
+<div class="card">
+<h2>AI Debate Room</h2>
+<p><small>Use this brief with ChatGPT or Claude. This prototype does not connect to either AI automatically.</small></p>
+<textarea id="question" placeholder="Write your channel problem or strategy..."></textarea>
+<button class="btn" onclick="makeBrief()">Create AI Review Brief</button>
+<textarea id="brief" placeholder="Your review brief will appear here..."></textarea>
+<button class="btn" onclick="copyBrief()">Copy Brief</button>
+</div>
+</section>
+
+<section id="planner">
+<div class="card">
+<h2>Upload Planner</h2>
+<label>Video Topic</label>
+<input id="topic" placeholder="Example: 1v4 clutch">
+<label>Upload Date</label>
+<input id="date" type="date">
+<label>Upload Time</label>
+<input id="time" type="time">
+<button class="btn" onclick="savePlan()">Save Plan</button>
+<div id="planResult"></div>
+</div>
+</section>
+
+</main>
+
+<footer>ABHICORE © 2026 • Keep Improving 👑</footer>
+
+<script>
+function show(id){
+document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+function saveStats(){
+let data={
+subs:document.getElementById("subs").value,
+videos:document.getElementById("videos").value,
+views:document.getElementById("views").value,
+viewed:document.getElementById("viewed").value
+};
+localStorage.setItem("abhicoreStats",JSON.stringify(data));
+document.getElementById("statsResult").innerHTML=
+"<p class='stat'>"+(data.subs||0)+" Subscribers</p><small>Analytics saved on this device.</small>";
+}
+
+function saveIdea(){
+let idea=document.getElementById("idea").value;
+let hook=document.getElementById("hook").value;
+let duration=document.getElementById("duration").value;
+let old=JSON.parse(localStorage.getItem("abhicoreIdeas")||"[]");
+old.push({idea,hook,duration});
+localStorage.setItem("abhicoreIdeas",JSON.stringify(old));
+document.getElementById("ideaResult").innerHTML="<p>✅ Video idea saved!</p>";
+}
+
+function makeBrief(){
+let q=document.getElementById("question").value;
+let b="Act as a critical YouTube growth reviewer for my Free Fire channel AbhiCore. Do not simply agree with me. Find weak assumptions, explain risks, and suggest practical tests.\n\nMy question:\n"+q+"\n\nGive me: 1. Problem diagnosis 2. What evidence is missing 3. Three practical improvements 4. One test for my next upload.";
+document.getElementById("brief").value=b;
+}
+
+function copyBrief(){
+let b=document.getElementById("brief");
+b.select();
+document.execCommand("copy");
+alert("Brief copied!");
+}
+
+function savePlan(){
+let topic=document.getElementById("topic").value;
+let date=document.getElementById("date").value;
+let time=document.getElementById("time").value;
+let plans=JSON.parse(localStorage.getItem("abhicorePlans")||"[]");
+plans.push({topic,date,time});
+localStorage.setItem("abhicorePlans",JSON.stringify(plans));
+document.getElementById("planResult").innerHTML="<p>✅ Upload plan saved!</p>";
+}
+</script>
+
+</body>
+</html>
